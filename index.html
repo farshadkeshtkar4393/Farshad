@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>داشبورد کنترل پروژه</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f2f5fb;--cd:#fff;--tx:#14213d;--t2:#5b6b86;--bd:#e3e9f4;--pr:#1d4ed8;--pr2:#0ea5e9;--good:#16a34a;--warn:#f59e0b;--bad:#dc2626;--sh:0 6px 20px rgba(20,33,61,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--cd:#131d33;--tx:#e8eefc;--t2:#93a3c4;--bd:#23304d;--sh:none}}
+:root[data-theme="dark"]{--bg:#0b1220;--cd:#131d33;--tx:#e8eefc;--t2:#93a3c4;--bd:#23304d;--sh:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.7 Vazirmatn,Tahoma,Arial,sans-serif}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;background:linear-gradient(120deg,#0f2a6b,#1d4ed8 60%,#0ea5e9);color:#fff}
+.top b{font-size:16px;margin-inline-end:auto}.top select,.top button{font:inherit;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:5px 12px;cursor:pointer}
+.top option{color:#14213d}
+nav{display:flex;gap:6px;padding:12px 20px 0;overflow-x:auto}
+nav button{font:inherit;border:0;background:transparent;color:var(--t2);padding:8px 16px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--cd);color:var(--pr);font-weight:800;box-shadow:var(--sh)}
+main{padding:0 20px 28px}.pg{background:var(--cd);border-radius:0 0 16px 16px;padding:18px;box-shadow:var(--sh);min-height:300px}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px}
+.k{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;border-top:4px solid var(--pr);background:var(--cd);display:flex;flex-direction:column}
+.k span{color:var(--t2);font-size:12px}.k b{font-size:22px;font-weight:800}.k small{color:var(--t2);font-size:11.5px}
+.k.good{border-top-color:var(--good)}.k.warn{border-top-color:var(--warn)}.k.bad{border-top-color:var(--bad)}
+.c{border:1px solid var(--bd);border-radius:14px;padding:14px;background:var(--cd)}.c h3{margin:0 0 10px;font-size:14px}
+.cv{position:relative;height:260px}
+.tw{overflow-x:auto;margin-bottom:8px}table{border-collapse:collapse;width:100%;min-width:640px}
+th{background:var(--bg);color:var(--t2);font-weight:600;font-size:12px;padding:8px;text-align:center;white-space:nowrap}
+td{padding:4px 5px;border-bottom:1px solid var(--bd);text-align:center;font-size:13px}
+td input,td select{width:100%;min-width:64px;font:inherit;color:var(--tx);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 6px;text-align:center}
+td input:hover,td input:focus,td select:hover{border-color:var(--bd);background:var(--bg);outline:0}td select option{color:#14213d}
+.x{border:0;background:transparent;color:var(--bad);font-size:18px;cursor:pointer}
+.add{font:inherit;border:1px dashed var(--pr);color:var(--pr);background:transparent;border-radius:10px;padding:6px 14px;cursor:pointer}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;color:#fff}.tag.good{background:var(--good)}.tag.warn{background:var(--warn)}.tag.bad{background:var(--bad)}
+.heat{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:340px;direction:ltr}.hc{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px}
+.hc.good{background:#86d19b}.hc.warn{background:#f6c76a}.hc.bad{background:#ee8a8a}
+.ax{font-size:11px;color:var(--t2);margin-top:6px}
+.rk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}.rk i{font-style:normal;background:var(--pr);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex:none}
+.rk div{flex:1}.rk small{color:var(--t2);display:block}.bar{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--pr2),var(--pr));margin-top:4px}
+.wi{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.wi label{font-size:12px;color:var(--t2);display:flex;flex-direction:column;gap:2px}
+.wi input,.wi select{font:inherit;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:130px}
+.note{color:var(--t2);font-size:12px;margin:6px 0 12px}
+.k{background:linear-gradient(180deg,var(--cd),var(--bg));transition:transform .2s}.k:hover{transform:translateY(-3px)}.c{box-shadow:var(--sh)}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.drop{border:2px dashed var(--pr2);border-radius:14px;padding:30px 14px;text-align:center;cursor:pointer;color:var(--t2);background:var(--bg)}.drop.on{background:rgba(14,165,233,.14)}
+.ts{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:90%;background:#14213d;color:#fff;padding:9px 20px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.25)}.ts.on{opacity:1}
+</style></head><body>
+<div class="top"><b>📊 داشبورد کنترل پروژه</b><label>ماه گزارش: <select id="ms"></select></label>
+<button id="xp">⬇ خروجی اکسل</button><button id="imp">ورود از اکسل</button><input id="fi" type="file" accept=".xlsx,.xls,.json" hidden><button id="rs">بازنشانی نمونه</button></div>
+<nav id="nv"></nav><div class="ts" id="ts"></div><main><div class="pg" id="v"></div></main>
+<script>
+const $=s=>document.querySelector(s),MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const ml=i=>MN[i%12]+' '+(1405+Math.floor(i/12));
+const N=(x,d)=>(+x||0).toLocaleString('fa-IR',{maximumFractionDigits:d||0});
+const PL=[.002,.011,.031,.075,.159,.283,.426,.563,.676,.754,.802,.832,.855,.876,.898,.921,.943,.963,.979,.99,.996,.999,1,1];
+const HI=[.002,.011,.029,.068,.142,.247,.363,.469];
+const D0={m:9,
+disc:[{n:'عمران',b:1760100,pl:70.8,ac:59.1,c:1085000},{n:'مکانیکال',b:2123100,pl:71.5,ac:55.7,c:1310000},{n:'لوله‌کشی',b:2363800,pl:71.3,ac:59.6,c:1545000},{n:'ایمنی',b:382670,pl:50.6,ac:37.9,c:151000},{n:'پیش‌راه‌اندازی',b:239820,pl:1.4,ac:1,c:2600}],
+risks:[{t:'تأخیر تحویل کمپرسورها از سازنده',d:'مکانیکال',p:4,i:5,cost:120000,days:60,o:'مدیر تدارکات',r:'تسریع حمل و پیگیری هفتگی',s:'باز'},
+{t:'نوسان قیمت فولاد و مصالح',d:'عمران',p:4,i:3,cost:60000,days:0,o:'کنترل قرارداد',r:'خرید پیش‌رو و قیمت ثابت',s:'در حال کنترل'},
+{t:'کمبود جوشکار ماهر',d:'لوله‌کشی',p:4,i:4,cost:45000,days:40,o:'مدیر ساخت',r:'جذب نیرو و آزمون صلاحیت',s:'باز'},
+{t:'نرخ بالای تعمیر جوش در NDT',d:'لوله‌کشی',p:3,i:4,cost:30000,days:25,o:'QC',r:'بازآموزی و کنترل پیش از NDT',s:'باز'},
+{t:'تأخیر تأییدیه‌های مهندسی',d:'مکانیکال',p:3,i:3,cost:15000,days:20,o:'مدیر مهندسی',r:'جلسه هفتگی RFI',s:'در حال کنترل'},
+{t:'حادثه HSE و توقف کار',d:'ایمنی',p:2,i:5,cost:50000,days:30,o:'مسئول HSE',r:'ممیزی و آموزش',s:'در حال کنترل'},
+{t:'تداخل پیمانکاران در پیش‌راه‌اندازی',d:'پیش‌راه‌اندازی',p:3,i:4,cost:25000,days:45,o:'مدیر راه‌اندازی',r:'برنامه یکپارچه و MC',s:'باز'},
+{t:'شرایط جوی نامساعد زمستان',d:'عمران',p:3,i:2,cost:8000,days:15,o:'سرپرست کارگاه',r:'برنامه جایگزین',s:'باز'}],
+costs:[{t:'افزایش قیمت میلگرد',d:'عمران',k:'اضافه‌هزینه',a:42000,s:'در بررسی'},{t:'تغییر مسیر پایپ‌رک (RFI-117)',d:'لوله‌کشی',k:'تغییر کار',a:65000,s:'تأییدشده'},{t:'صرفه‌جویی ادغام شیفت جرثقیل',d:'مکانیکال',k:'صرفه‌جویی',a:-18000,s:'تأییدشده'}],
+dec:[{t:'افزودن یک شیفت شب برای لوله‌کشی',o:'مدیر پروژه',due:'1405/09/20',s:'در حال انجام'},{t:'خرید پیش‌رو فولاد باقی‌مانده',o:'تدارکات',due:'1405/09/30',s:'باز'}]};
+let S;try{S=JSON.parse(localStorage.getItem('pd1'))}catch(e){}if(!S)S=JSON.parse(JSON.stringify(D0));
+const save=()=>{try{localStorage.setItem('pd1',JSON.stringify(S))}catch(e){}};
+const PR=[0,.1,.3,.5,.7,.9],lv=v=>v>=.95?'good':v>=.85?'warn':'bad';
+function calc(){const d=S.disc.map(x=>{const pv=x.b*x.pl/100,ev=x.b*x.ac/100,ac=+x.c||0,spi=pv?ev/pv:1,cpi=ac?ev/ac:1;return{...x,pv,ev,ac,spi,cpi,eac:cpi?x.b/cpi:x.b}});
+const s=k=>d.reduce((a,x)=>a+x[k],0),b=s('b'),pv=s('pv'),ev=s('ev'),ac=s('ac');
+d.forEach(x=>x.pr=b?(x.b/b)*(Math.max(0,1-x.spi)+Math.max(0,1-x.cpi)):0);
+const spi=pv?ev/pv:1,cpi=ac?ev/ac:1;return{d,b,pv,ev,ac,spi,cpi,eac:cpi?b/cpi:b,pl:b?pv/b*100:0,act:b?ev/b*100:0}}
+function rsk(){const r=S.risks.map(x=>({...x,sc:x.p*x.i,emv:PR[x.p]*(+x.cost||0)}));r.sort((a,b)=>b.sc-a.sc||b.emv-a.emv);return{r,emv:r.reduce((a,x)=>a+x.emv,0),hi:r.filter(x=>x.sc>=15&&x.s!='بسته').length}}
+function adv(x){const a=[];if(x.spi<.9)a.push('عقب‌ماندگی برنامه: افزایش نیرو یا شیفت و بازنگری فعالیت‌های بحرانی');if(x.cpi<.9)a.push('اضافه‌هزینه: بازبینی بهره‌وری نفرساعت، ضایعات و قراردادهای جزئی');if(!a.length)a.push(x.spi>1.05&&x.cpi>1.05?'بالاتر از برنامه: امکان انتقال منابع مازاد به دیسیپلین‌های بحرانی':'روند مطلوب: حفظ وضعیت و پایش ماهانه');return a.join('؛ ')}
+function tbl(key,cols){let h='<div class="tw"><table><thead><tr>'+cols.map(c=>`<th>${c.l}</th>`).join('')+'<th></th></tr></thead><tbody>';
+S[key].forEach((r,i)=>{h+='<tr>'+cols.map(c=>{if(c.c)return`<td>${c.c(r,i)}</td>`;const v=String(r[c.f]).replace(/"/g,'&quot;');
+if(c.o){const o=typeof c.o=='function'?c.o():c.o;return`<td><select data-k="${key}.${i}.${c.f}">${o.map(x=>`<option${x==r[c.f]?' selected':''}>${x}</option>`).join('')}</select></td>`}
+return`<td><input data-k="${key}.${i}.${c.f}" type="${c.t=='n'?'number':'text'}" ${c.t=='n'?'step="any"':''} value="${v}"></td>`}).join('')+`<td><button class="x" data-del="${key}.${i}" title="حذف">×</button></td></tr>`});
+return h+`</tbody></table></div><button class="add" data-add="${key}">+ افزودن ردیف</button>`}
+const dn=()=>S.disc.map(x=>x.n),K=(l,v,s,c)=>`<div class="k ${c||''}"><span>${l}</span><b>${v}</b><small>${s||''}</small></div>`;
+const CH={};function mk(id,cfg){const e=document.getElementById(id);if(!e||!window.Chart)return;if(CH[id])CH[id].destroy();Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue('--t2');Chart.defaults.font.family='Vazirmatn,Tahoma';const D=Chart.defaults,tp=D.plugins.tooltip;D.borderColor=getComputedStyle(document.documentElement).getPropertyValue('--bd');D.plugins.legend.labels.usePointStyle=true;D.plugins.legend.labels.boxWidth=8;tp.backgroundColor='#14213d';tp.padding=10;tp.cornerRadius=10;tp.rtl=true;tp.textDirection='rtl';D.elements.bar.borderRadius=8;D.elements.line.borderWidth=3;D.elements.point.hoverRadius=7;D.datasets.bar.maxBarThickness=36;cfg.data.datasets.forEach(s=>{if(s._g){const g=e.getContext('2d').createLinearGradient(0,0,0,260);g.addColorStop(0,s._g+'66');g.addColorStop(1,s._g+'00');s.backgroundColor=g}});cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options);CH[id]=new Chart(e,cfg)}
+const lab=PL.map((_,i)=>MN[i%12]+(i%12==0?' '+(1405+i/12):''));
+function rankList(c,n){const m=Math.max(...c.d.map(x=>x.pr),1e-9);return [...c.d].sort((a,b)=>b.pr-a.pr).slice(0,n).map((x,i)=>`<div class="rk"><i>${N(i+1)}</i><div><b>${x.n}</b> <span class="tag ${lv(Math.min(x.spi,x.cpi))}">SPI ${N(x.spi,2)} · CPI ${N(x.cpi,2)}</span><small>${adv(x)}</small><div class="bar" style="width:${Math.max(4,x.pr/m*100)}%"></div></div></div>`).join('')}
+const V={
+ov(){const c=calc(),r=rsk();return`<div class="g4">`+K('بودجه کل (م.ریال)',N(c.b),'BAC')+K('پیشرفت برنامه‌ای',N(c.pl,1)+'٪','تا '+ml(S.m-1))+K('پیشرفت فیزیکی',N(c.act,1)+'٪','انحراف '+N(c.act-c.pl,1)+'٪',c.act<c.pl?'bad':'good')+K('شاخص زمان SPI',N(c.spi,2),'EV/PV',lv(c.spi))+K('شاخص هزینه CPI',N(c.cpi,2),'EV/AC',lv(c.cpi))+K('هزینه واقعی AC',N(c.ac),'EV: '+N(c.ev))+K('پیش‌بینی نهایی EAC',N(c.eac),'VAC: '+N(c.b-c.eac),c.eac>c.b?'bad':'good')+K('ارزش مورد انتظار ریسک',N(r.emv),N(r.hi)+' ریسک بحرانی باز',r.hi?'warn':'good')+`</div>
+<div class="g2"><div class="c"><h3>منحنی S – برنامه‌ای در برابر واقعی</h3><div class="cv"><canvas id="c1"></canvas></div></div><div class="c"><h3>پیشرفت به تفکیک دیسیپلین (٪)</h3><div class="cv"><canvas id="c2"></canvas></div></div></div>
+<div class="g2"><div class="c"><h3>اولویت‌های تمرکز (برنامه و هزینه)</h3>${rankList(c,3)}</div><div class="c"><h3>ریسک‌های برتر</h3>${r.r.slice(0,4).map((x,i)=>`<div class="rk"><i>${N(i+1)}</i><div><b>${x.t}</b> <span class="tag ${x.sc>=15?'bad':x.sc>=8?'warn':'good'}">امتیاز ${N(x.sc)}</span><small>${x.d} · اثر هزینه ${N(x.cost)} · ${N(x.days)} روز</small></div></div>`).join('')}</div></div>`},
+ovc(){const c=calc(),a=PL.map(()=>null);HI.forEach((v,i)=>{if(i<S.m-1)a[i]=v*100});a[S.m-1]=c.act;
+mk('c1',{type:'line',data:{labels:lab,datasets:[{label:'برنامه‌ای',data:PL.map(x=>x*100),borderColor:'#1d4ed8',backgroundColor:'rgba(29,78,216,.1)',fill:true,pointRadius:0,tension:.3},{label:'واقعی',data:a,borderColor:'#dc2626',pointRadius:4,tension:.3,spanGaps:true}]},options:{scales:{y:{min:0,max:100}}}});
+mk('c2',{type:'bar',data:{labels:c.d.map(x=>x.n),datasets:[{label:'برنامه‌ای',data:c.d.map(x=>x.pl),backgroundColor:'#1d4ed8'},{label:'فیزیکی',data:c.d.map(x=>x.ac),backgroundColor:'#0ea5e9'}]},options:{scales:{y:{min:0,max:100}}}})},
+ds(){const c=calc(),sel=c.d.map((x,i)=>`<option value="${i}">${x.n}</option>`).join('');return`<p class="note">اعداد قابل ویرایش‌اند: بودجه و هزینه واقعی به میلیون ریال، پیشرفت‌ها به درصد. نتایج و اولویت‌ها خودکار به‌روز می‌شوند.</p>`+tbl('disc',[{f:'n',l:'دیسیپلین'},{f:'b',l:'بودجه BAC',t:'n'},{f:'pl',l:'برنامه‌ای ٪',t:'n'},{f:'ac',l:'فیزیکی ٪',t:'n'},{f:'c',l:'هزینه واقعی AC',t:'n'},{l:'SPI',c:(r,i)=>`<span class="tag ${lv(c.d[i].spi)}">${N(c.d[i].spi,2)}</span>`},{l:'CPI',c:(r,i)=>`<span class="tag ${lv(c.d[i].cpi)}">${N(c.d[i].cpi,2)}</span>`},{l:'EAC',c:(r,i)=>N(c.d[i].eac)}])+`
+<div class="g2" style="margin-top:14px"><div class="c"><h3>ماتریس عملکرد (محور افقی SPI، عمودی CPI؛ اندازه = بودجه)</h3><div class="cv"><canvas id="c3"></canvas></div></div><div class="c"><h3>در کدام دیسیپلین‌ها تمرکز کنیم؟</h3>${rankList(c,5)}</div></div>
+<div class="c"><h3>شبیه‌ساز بهینه‌سازی (چه می‌شود اگر…)</h3><div class="wi"><label>دیسیپلین<select id="wd">${sel}</select></label><label>CPI هدف<input id="wc" type="number" step="0.01" value="1"></label><label>SPI هدف<input id="ws" type="number" step="0.01" value="1"></label></div><p id="wo" class="note" style="font-size:13px"></p></div>`},
+dsc(){const c=calc();mk('c3',{type:'bubble',data:{datasets:c.d.map((x,i)=>({label:x.n,data:[{x:x.spi,y:x.cpi,r:8+x.b/c.b*34}],backgroundColor:['#1d4ed8aa','#0ea5e9aa','#16a34aaa','#f59e0baa','#dc2626aa','#7c3aedaa'][i%6]}))},options:{scales:{x:{min:.5,max:1.3,title:{display:true,text:'SPI'}},y:{min:.5,max:1.3,title:{display:true,text:'CPI'}}}}});wi()},
+rk(){const r=rsk();let h='<div class="g2"><div class="c"><h3>نقشه حرارتی ریسک (احتمال ↑ / اثر →)</h3><div class="heat">';
+for(let p=5;p>=1;p--)for(let i=1;i<=5;i++){const n=S.risks.filter(x=>x.p==p&&x.i==i&&x.s!='بسته').length,s=p*i;h+=`<div class="hc ${s>=15?'bad':s>=8?'warn':'good'}">${n?N(n):''}</div>`}
+return h+`</div><div class="ax">ریسک‌های بسته‌شده نمایش داده نمی‌شوند</div></div><div class="g4" style="grid-template-columns:1fr 1fr;align-content:start">`+K('ارزش مورد انتظار (EMV)',N(r.emv),'م.ریال — مبنای ذخیره احتمالی',r.emv?'warn':'good')+K('ریسک بحرانی باز',N(r.hi),'امتیاز ۱۵ به بالا',r.hi?'bad':'good')+K('اثر زمانی کل',N(S.risks.reduce((a,x)=>a+(+x.days||0),0)),'روز (جمع ساده)')+K('تعداد ریسک‌ها',N(S.risks.length),'')+`</div></div>`+tbl('risks',[{f:'t',l:'ریسک'},{f:'d',l:'دیسیپلین',o:dn},{f:'p',l:'احتمال',o:[1,2,3,4,5]},{f:'i',l:'اثر',o:[1,2,3,4,5]},{l:'امتیاز',c:(x)=>{const s=x.p*x.i;return`<span class="tag ${s>=15?'bad':s>=8?'warn':'good'}">${N(s)}</span>`}},{f:'cost',l:'اثر هزینه',t:'n'},{f:'days',l:'اثر زمانی (روز)',t:'n'},{l:'EMV',c:x=>N(PR[x.p]*(+x.cost||0))},{f:'o',l:'مسئول'},{f:'r',l:'اقدام پاسخ'},{f:'s',l:'وضعیت',o:['باز','در حال کنترل','بسته']}])},
+cs(){const c=calc(),ap=S.costs.filter(x=>x.s=='تأییدشده').reduce((a,x)=>a+(+x.a||0),0),pd=S.costs.filter(x=>x.s!='تأییدشده').reduce((a,x)=>a+(+x.a||0),0);
+return`<div class="g4">`+K('بودجه BAC',N(c.b))+K('هزینه واقعی AC',N(c.ac),N(c.b?c.ac/c.b*100:0,1)+'٪ بودجه')+K('پیش‌بینی EAC',N(c.eac),'VAC: '+N(c.b-c.eac),c.eac>c.b?'bad':'good')+K('تغییرات تأییدشده',N(ap),'در بررسی: '+N(pd),ap>0?'warn':'good')+K('EAC + تغییرات + ذخیره ریسک',N(c.eac+ap+pd+rsk().emv),'برآورد محتاطانه',c.eac+ap+pd+rsk().emv>c.b*1.1?'bad':'warn')+`</div>
+<div class="g2"><div class="c"><h3>بودجه، هزینه واقعی و پیش‌بینی نهایی</h3><div class="cv"><canvas id="c4"></canvas></div></div><div class="c"><h3>تغییرات و ادعاها</h3><p class="note">مبلغ‌ها به میلیون ریال؛ صرفه‌جویی را منفی وارد کنید.</p>`+tbl('costs',[{f:'t',l:'شرح'},{f:'d',l:'دیسیپلین',o:dn},{f:'k',l:'نوع',o:['تغییر کار','ادعا','اضافه‌هزینه','صرفه‌جویی']},{f:'a',l:'مبلغ',t:'n'},{f:'s',l:'وضعیت',o:['در بررسی','تأییدشده','ردشده']}])+`</div></div>`},
+csc(){const c=calc();mk('c4',{type:'bar',data:{labels:c.d.map(x=>x.n),datasets:[{label:'BAC',data:c.d.map(x=>x.b),backgroundColor:'#1d4ed8'},{label:'AC',data:c.d.map(x=>x.ac),backgroundColor:'#0ea5e9'},{label:'EAC',data:c.d.map(x=>x.eac),backgroundColor:'#f59e0b'}]}})},
+dc(){const c=calc(),r=rsk(),sg=[...[...c.d].sort((a,b)=>b.pr-a.pr).slice(0,2).map(x=>x.n+': '+adv(x).split('؛')[0]),...r.r.filter(x=>x.s=='باز').slice(0,2).map(x=>'ریسک «'+x.t+'»: '+x.r)];
+return`<div class="c" style="margin-bottom:14px"><h3>پیشنهادهای سیستم (برای افزودن به لیست کلیک کنید)</h3>${sg.map((t,i)=>`<div class="rk"><div>${t}</div><button class="add" data-sug="${i}">+ افزودن</button></div>`).join('')}</div><p class="note">ثبت تصمیم‌ها و اقدام‌های مدیریتی</p>`+tbl('dec',[{f:'t',l:'تصمیم / اقدام'},{f:'o',l:'مسئول'},{f:'due',l:'موعد'},{f:'s',l:'وضعیت',o:['باز','در حال انجام','انجام‌شده']}]);}
+};
+function wi(){const o=$('#wo');if(!o)return;const c=calc(),x=c.d[+$('#wd').value];if(!x)return;const nc=+$('#wc').value||x.cpi,ns=+$('#ws').value||x.spi,m=S.m,f=s=>m+(24-m)/(s||1);
+o.innerHTML=`<b>${x.n}</b>: EAC از ${N(x.eac)} به ${N(x.b/nc)} م.ریال می‌رسد (صرفه‌جویی ${N(x.eac-x.b/nc)}). پایان پیش‌بینی‌شده از ماه ${N(f(x.spi),1)} به ماه ${N(f(ns),1)} از ۲۴ ماه برنامه تغییر می‌کند.`}
+const TB=[['ov','نمای کلی'],['ds','دیسیپلین‌ها و بهینه‌سازی'],['rk','ریسک‌ها'],['cs','هزینه و تغییرات'],['dc','تصمیم‌ها']];let cur='ov';
+function go(t){cur=t;$('#nv').innerHTML=TB.map(([k,l])=>`<button class="${k==t?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#v').innerHTML=V[t]();if(V[t+'c'])V[t+'c']();if(t=='ds')V.dsc()}
+$('#ms').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i+1}">${ml(i)}</option>`).join('');$('#ms').value=S.m;
+$('#ms').onchange=e=>{S.m=+e.target.value;save();go(cur)};
+const NUMF=new Set(['p','i']),DEF={disc:()=>({n:'دیسیپلین جدید',b:0,pl:0,ac:0,c:0}),risks:()=>({t:'ریسک جدید',d:dn()[0]||'',p:3,i:3,cost:0,days:0,o:'',r:'',s:'باز'}),costs:()=>({t:'',d:dn()[0]||'',k:'تغییر کار',a:0,s:'در بررسی'}),dec:()=>({t:'',o:'',due:'',s:'باز'})};
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const[a,i,f]=k.split('.'),t=e.target;S[a][i][f]=(t.type=='number'||NUMF.has(f))?+t.value:t.value;save();go(cur)});
+document.addEventListener('input',e=>{if(['wd','wc','ws'].includes(e.target.id))wi()});
+document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};if(d.tab)go(d.tab);else if(d.del){const[a,i]=d.del.split('.');S[a].splice(+i,1);save();go(cur)}else if(d.add){S[d.add].push(DEF[d.add]());save();go(cur)}
+else if(d.sug!==undefined){const c=calc(),r=rsk(),sg=[...[...c.d].sort((a,b)=>b.pr-a.pr).slice(0,2).map(x=>x.n+': '+adv(x).split('؛')[0]),...r.r.filter(x=>x.s=='باز').slice(0,2).map(x=>'ریسک «'+x.t+'»: '+x.r)];S.dec.push({t:sg[+d.sug],o:'',due:'',s:'باز'});save();go(cur)}});
+$('#rs').onclick=e=>{if(e.target.dataset.s){S=JSON.parse(JSON.stringify(D0));save();$('#ms').value=S.m;e.target.textContent='بازنشانی نمونه';e.target.dataset.s='';go('ov')}else{e.target.dataset.s=1;e.target.textContent='برای تأیید دوباره کلیک کنید'}};
+$('#imp').onclick=()=>$('#fi').click();
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f||!window.XLSX)return;const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),ws=wb.Sheets['خلاصه']||wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1}),old=S.disc;
+const nd=rows.filter(r=>r[1]&&typeof r[2]=='number'&&typeof r[4]=='number'&&r[1]!='کل پروژه').map(r=>{const n=String(r[1]).split(' (')[0],o=old.find(x=>x.n==n),b=r[2];return{n,b,pl:+(r[4]*100).toFixed(1),ac:+(r[5]*100).toFixed(1),c:o?o.c:Math.round(b*r[5])}});
+if(nd.length){S.disc=nd;save();go('ds')}}catch(x){}};rd.readAsArrayBuffer(f)};
+/* ===== charts (refined) ===== */
+V.ovc=function(){const c=calc(),a=PL.map(()=>null);HI.forEach((v,i)=>{if(i<S.m-1)a[i]=v*100});a[S.m-1]=c.act;
+const pc=i=>' '+i.dataset.label+': '+N(i.parsed.y,1)+'٪',yt={min:0,max:100,ticks:{callback:v=>N(v)+'٪'}},xg={grid:{display:false}};
+mk('c1',{type:'line',data:{labels:lab,datasets:[{label:'برنامه‌ای',data:PL.map(x=>x*100),borderColor:'#1d4ed8',_g:'#1d4ed8',fill:true,pointRadius:0,tension:.4},{label:'واقعی',data:a,borderColor:'#dc2626',backgroundColor:'#fff',pointBackgroundColor:'#fff',pointBorderColor:'#dc2626',pointBorderWidth:3,pointRadius:5,tension:.4,spanGaps:true}]},options:{interaction:{mode:'index',intersect:false},scales:{y:yt,x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:12}}},plugins:{tooltip:{callbacks:{label:pc}}}}});
+mk('c2',{type:'bar',data:{labels:c.d.map(x=>x.n),datasets:[{label:'برنامه‌ای',data:c.d.map(x=>x.pl),backgroundColor:'#c7d2fe'},{label:'فیزیکی',data:c.d.map(x=>x.ac),backgroundColor:'#1d4ed8'}]},options:{scales:{y:yt,x:xg},plugins:{tooltip:{callbacks:{label:pc}}}}})};
+V.dsc=function(){const c=calc(),cl=['#1d4ed8','#0ea5e9','#16a34a','#f59e0b','#dc2626','#7c3aed'];
+mk('c3',{type:'bubble',data:{datasets:c.d.map((x,i)=>({label:x.n,data:[{x:x.spi,y:x.cpi,r:9+x.b/c.b*34}],backgroundColor:cl[i%6]+'99',borderColor:cl[i%6],borderWidth:2}))},options:{scales:{x:{min:.5,max:1.3,title:{display:true,text:'SPI'}},y:{min:.5,max:1.3,title:{display:true,text:'CPI'}}},plugins:{tooltip:{callbacks:{label:i=>' '+i.dataset.label+' — SPI '+N(i.raw.x,2)+' · CPI '+N(i.raw.y,2)}}}},plugins:[{id:'xh',afterDraw(ch){const{ctx,scales:{x,y}}=ch;ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#94a3b8';ctx.beginPath();ctx.moveTo(x.getPixelForValue(1),y.top);ctx.lineTo(x.getPixelForValue(1),y.bottom);ctx.moveTo(x.left,y.getPixelForValue(1));ctx.lineTo(x.right,y.getPixelForValue(1));ctx.stroke();ctx.restore()}}]});wi()};
+V.csc=function(){const c=calc();mk('c4',{type:'bar',data:{labels:c.d.map(x=>x.n),datasets:[{label:'BAC',data:c.d.map(x=>x.b),backgroundColor:'#c7d2fe'},{label:'AC',data:c.d.map(x=>x.ac),backgroundColor:'#0ea5e9'},{label:'EAC',data:c.d.map(x=>x.eac),backgroundColor:'#f59e0b'}]},options:{scales:{y:{ticks:{callback:v=>N(v/1000)+'K'}},x:{grid:{display:false}}},plugins:{tooltip:{callbacks:{label:i=>' '+i.dataset.label+': '+N(i.parsed.y)}}}}})};
+V.rkc=function(){const m={};rsk().r.filter(x=>x.s!='بسته').forEach(x=>m[x.d]=(m[x.d]||0)+x.emv);const k=Object.keys(m);
+mk('c5',{type:'bar',data:{labels:k,datasets:[{label:'EMV',data:k.map(z=>m[z]),backgroundColor:'#ef4444'}]},options:{indexAxis:'y',scales:{y:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>' EMV: '+N(i.parsed.x)+' م.ریال'}}}}})};
+const _rk=V.rk;V.rk=function(){return _rk().replace('<div class="tw">','<div class="c" style="margin-bottom:14px"><h3>ارزش مورد انتظار ریسک به تفکیک دیسیپلین</h3><div class="cv" style="height:220px"><canvas id="c5"></canvas></div></div><div class="tw">')};
+/* ===== import / export ===== */
+const SH={disc:['دیسیپلین‌ها',[['n','دیسیپلین'],['b','بودجه BAC (م.ریال)'],['pl','برنامه‌ای ٪'],['ac','فیزیکی ٪'],['c','هزینه واقعی AC']]],
+risks:['ریسک‌ها',[['t','ریسک'],['d','دیسیپلین'],['p','احتمال (1-5)'],['i','اثر (1-5)'],['cost','اثر هزینه'],['days','اثر زمانی (روز)'],['o','مسئول'],['r','اقدام پاسخ'],['s','وضعیت']]],
+costs:['تغییرات',[['t','شرح'],['d','دیسیپلین'],['k','نوع'],['a','مبلغ'],['s','وضعیت']]],
+dec:['تصمیم‌ها',[['t','تصمیم / اقدام'],['o','مسئول'],['due','موعد'],['s','وضعیت']]]};
+const NF=new Set(['b','pl','ac','c','p','i','cost','days','a']),
+EX={disc:[['SPI',(o,i,c)=>+c.d[i].spi.toFixed(3)],['CPI',(o,i,c)=>+c.d[i].cpi.toFixed(3)],['EAC',(o,i,c)=>Math.round(c.d[i].eac)]],risks:[['امتیاز',o=>o.p*o.i],['EMV',o=>PR[o.p]*(+o.cost||0)]]};
+let DL=null;try{window.claude&&claude.use&&claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+let tt;const say=(t,ok)=>{const e=$('#ts');e.textContent=(ok?'✓ ':'✗ ')+t;e.className='ts on';clearTimeout(tt);tt=setTimeout(()=>e.className='ts',3800)};
+function save2(name,data){if(!DL)return say('ذخیره فایل در این نمایش ممکن نیست؛ صفحه را در claude.ai باز کنید');DL.save({filename:name,data}).then(()=>say('فایل ذخیره شد: '+name,1)).catch(e=>say(e&&e.code=='declined'?'ذخیره لغو شد':'ذخیره انجام نشد'))}
+function wbk(){const c=calc(),r=rsk(),wb=XLSX.utils.book_new(),A=(rows,n)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),n);
+A([['شاخص','مقدار'],['ماه گزارش',ml(S.m-1)],['بودجه BAC',c.b],['پیشرفت برنامه‌ای ٪',+c.pl.toFixed(2)],['پیشرفت فیزیکی ٪',+c.act.toFixed(2)],['SPI',+c.spi.toFixed(3)],['CPI',+c.cpi.toFixed(3)],['هزینه واقعی AC',c.ac],['پیش‌بینی EAC',Math.round(c.eac)],['VAC',Math.round(c.b-c.eac)],['EMV ریسک',Math.round(r.emv)]],'KPI');
+A([['ماه گزارش',S.m]],'تنظیمات');
+Object.keys(SH).forEach(k=>{const[n,cols]=SH[k],ex=EX[k]||[];A([cols.map(x=>x[1]).concat(ex.map(e=>e[0])),...S[k].map((o,i)=>cols.map(x=>o[x[0]]).concat(ex.map(e=>e[1](o,i,c))))],n)});
+wb.Workbook={Views:[{RTL:true}]};return wb}
+function csv(k){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',cols=SH[k][1];return '\ufeff'+[cols.map(c=>q(c[1])),...S[k].map(o=>cols.map(c=>q(o[c[0]])))].map(r=>r.join(',')).join('\n')}
+function EXP(x){const d=new Date().toISOString().slice(0,10);
+if(x=='xlsx'){if(!window.XLSX)return say('کتابخانه اکسل بارگذاری نشده است');save2('dashboard-'+d+'.xlsx',XLSX.write(wbk(),{type:'array',bookType:'xlsx'}))}
+else if(x=='json')save2('dashboard-backup-'+d+'.json',JSON.stringify(S,null,1));
+else save2((x=='csvr'?'risks-':'disciplines-')+d+'.csv',csv(x=='csvr'?'risks':'disc'))}
+function IMP(f){if(!f)return;const rd=new FileReader(),isj=/\.json$/i.test(f.name);rd.onload=()=>{try{const n=[];
+if(isj){const j=JSON.parse(rd.result);Object.keys(SH).forEach(k=>{if(Array.isArray(j[k])){S[k]=j[k];n.push(SH[k][0])}});if(j.m>=1&&j.m<=24)S.m=+j.m}
+else{if(!window.XLSX)return say('کتابخانه اکسل بارگذاری نشده است');const wb=XLSX.read(rd.result,{type:'array'});
+Object.keys(SH).forEach(k=>{const w=wb.Sheets[SH[k][0]];if(!w)return;const cols=SH[k][1];S[k]=XLSX.utils.sheet_to_json(w).map(r=>{const o={};cols.forEach(([fl,l])=>{let v=r[l];o[fl]=NF.has(fl)?(fl=='p'||fl=='i'?Math.min(5,Math.max(1,Math.round(+v||3))):+v||0):(v==null?'':String(v))});return o}).filter(o=>o[cols[0][0]]!=='');n.push(SH[k][0])});
+const st=wb.Sheets['تنظیمات'];if(st){const v=XLSX.utils.sheet_to_json(st,{header:1})[0];if(v&&+v[1]>=1&&+v[1]<=24)S.m=+v[1]}
+if(!n.length){const ws=wb.Sheets['خلاصه'];if(ws){const old=S.disc,nd=XLSX.utils.sheet_to_json(ws,{header:1}).filter(r=>r[1]&&typeof r[2]=='number'&&typeof r[4]=='number'&&r[1]!='کل پروژه').map(r=>{const nm=String(r[1]).split(' (')[0],o=old.find(x=>x.n==nm);return{n:nm,b:r[2],pl:+(r[4]*100).toFixed(1),ac:+(r[5]*100).toFixed(1),c:o?o.c:Math.round(r[2]*r[5])}});if(nd.length){S.disc=nd;n.push('دیسیپلین‌ها (از مدل WBS)')}}}}
+if(!n.length)return say('ساختار فایل شناخته نشد');save();$('#ms').value=S.m;go(cur);say('وارد شد: '+n.join('، '),1)}catch(x){say('خواندن فایل ناموفق بود')}};isj?rd.readAsText(f):rd.readAsArrayBuffer(f)}
+V.io=function(){return`<div class="g2"><div class="c"><h3>⬇ خروجی</h3><p class="note">دیسیپلین‌ها: ${N(S.disc.length)} · ریسک‌ها: ${N(S.risks.length)} · تغییرات: ${N(S.costs.length)} · تصمیم‌ها: ${N(S.dec.length)}</p><div class="bt"><button class="add" data-x="xlsx">خروجی اکسل (KPI و همه جدول‌ها)</button><button class="add" data-x="json">پشتیبان JSON</button><button class="add" data-x="csvr">CSV ریسک‌ها</button><button class="add" data-x="csvd">CSV دیسیپلین‌ها</button></div><p class="note">فایل اکسل خروجی همان قالب ورودی است: در اکسل ویرایش کنید و دوباره وارد کنید.</p></div>
+<div class="c"><h3>⬆ ورودی</h3><div class="drop" id="dz">فایل اکسل یا JSON را اینجا رها کنید یا کلیک کنید</div><p class="note">پشتیبانی از خروجی همین داشبورد (xlsx و json) و برگه «خلاصه» فایل Project_WBS_Detailed. فقط بخش‌های موجود در فایل جایگزین می‌شوند.</p></div></div>
+<div class="c"><h3>روش پیشنهادی برای بهره‌وری</h3><div class="rk"><i>۱</i><div>هر هفته پیشرفت و هزینه واقعی را در تب «دیسیپلین‌ها» به‌روز کنید.<small>اولویت‌های تمرکز و شبیه‌ساز خودکار تغییر می‌کنند.</small></div></div><div class="rk"><i>۲</i><div>ریسک‌ها را مرور و وضعیت را به‌روز کنید؛ پیشنهادهای سیستم را به تصمیم‌ها اضافه کنید.</div></div><div class="rk"><i>۳</i><div>پایان ماه: خروجی اکسل برای گزارش مدیریتی و پشتیبان JSON برای بایگانی بگیرید.<small>داده‌ها فقط در مرورگر شما ذخیره می‌شوند؛ پشتیبان بگیرید.</small></div></div></div>`};
+TB.push(['io','ورودی / خروجی']);$('#imp').textContent='⬆ ورودی فایل';
+document.addEventListener('click',e=>{const t=e.target,x=t.dataset&&t.dataset.x;if(x)EXP(x);if(t.id=='dz')$('#fi').click()});
+document.addEventListener('dragover',e=>{if(e.target.id=='dz'){e.preventDefault();e.target.classList.add('on')}});
+document.addEventListener('dragleave',e=>{if(e.target.id=='dz')e.target.classList.remove('on')});
+document.addEventListener('drop',e=>{if(e.target.id=='dz'){e.preventDefault();IMP(e.dataTransfer.files[0])}});
+$('#xp').onclick=()=>EXP('xlsx');$('#fi').onchange=e=>{IMP(e.target.files[0]);e.target.value=''};
+go('ov');
+</script></body></html>
